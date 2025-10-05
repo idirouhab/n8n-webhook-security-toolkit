@@ -1,0 +1,367 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "filters": {
+          "activeWorkflows": true,
+          "tags": "={{ $json.tags }}"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        16,
+        104
+      ],
+      "id": "e90d1f48-4e13-42d6-b2da-0d8fba644b74",
+      "name": "Get many workflows"
+    },
+    {
+      "parameters": {
+        "path": "show-me",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -432,
+        104
+      ],
+      "id": "94984cfe-9f31-4636-b275-24ccbeb9182f",
+      "name": "Webhook",
+      "webhookId": "fde7a365-ec02-473b-b7f3-c56ccc42a68c"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "nodes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        240,
+        104
+      ],
+      "id": "df37d614-e9b2-472a-baa2-8304c521b213",
+      "name": "Split Nodes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58e27d1a-8388-4c83-a7a3-8392801962c8",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "n8n-nodes-base.webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        464,
+        104
+      ],
+      "id": "d1df643b-0cad-4e69-9dbe-cc53dc76751f",
+      "name": "Only Webhooks",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e49dd345-f151-46e5-b75c-0820a4d3237d",
+              "leftValue": "={{ $json.parameters.authentication }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        688,
+        104
+      ],
+      "id": "6526cbfc-4f36-4161-962d-0edad36657c6",
+      "name": "Only Without Auth",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "befa1dcd-496f-4d26-a6e6-e19aaa13b889",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        104
+      ],
+      "id": "acc9abe1-dafc-4dc1-88ee-8dee2e683ecf",
+      "name": "Webhooks without data"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2eae36df-aef1-47ba-8ab9-3d2c0d55d7b3",
+              "name": "id",
+              "value": "={{ $('Get many workflows').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "ae6c58ba-57e9-476f-b3e0-23b567d678f6",
+              "name": "name",
+              "value": "={{ $('Get many workflows').item.json.name }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        32
+      ],
+      "id": "4df6253f-ec09-4631-8cf2-510177eacd4d",
+      "name": "Add Workflow name and id"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        32
+      ],
+      "id": "544e4333-74ec-4003-b8ef-09d362d184f8",
+      "name": "Unify output"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3b6145b1-5443-46b9-85ef-9b7017945f17",
+              "name": "DeactiveWorkflowEndPoint",
+              "value": "https://YOUR_INSTANCE/webhook/disable",
+              "type": "string"
+            },
+            {
+              "id": "a1115613-49d2-4585-a114-2afb07efeba0",
+              "name": "tags",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -208,
+        104
+      ],
+      "id": "219eb557-19ce-44ea-9ff6-debfe83fff50",
+      "name": "CONFIG"
+    },
+    {
+      "parameters": {
+        "content": "## Config\n- Update the Endpoint that deactivates the workflow\n\n- Add tags if you want to filters workflows by tag\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -96
+      ],
+      "typeVersion": 1,
+      "id": "9b7bbeb3-f47e-43eb-953c-78a5dde6ae99",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Webhook Manager - n8n</title>\n    <style>\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n        }\n\n        body {\n            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;\n            background: #0f1419;\n            color: #e7e9ea;\n            min-height: 100vh;\n            padding: 24px;\n            transition: background 0.3s ease, color 0.3s ease;\n        }\n\n        body.light-mode {\n            background: #f7f9fa;\n            color: #0f1419;\n        }\n\n        .container {\n            max-width: 1000px;\n            margin: 0 auto;\n        }\n\n        .header {\n            display: flex;\n            align-items: center;\n            justify-content: space-between;\n            gap: 16px;\n            margin-bottom: 32px;\n            padding-bottom: 16px;\n            border-bottom: 1px solid #2f3336;\n        }\n\n        .header-left {\n            display: flex;\n            align-items: center;\n            gap: 16px;\n        }\n\n        .header-icon {\n            width: 48px;\n            height: 48px;\n            background: linear-gradient(135deg, #ea4c89 0%, #f082ac 100%);\n            border-radius: 12px;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            font-size: 24px;\n        }\n\n        .header-text h1 {\n            font-size: 1.5rem;\n            font-weight: 700;\n            color: #e7e9ea;\n            margin-bottom: 4px;\n        }\n\n        .header-text p {\n            font-size: 0.875rem;\n            color: #71767b;\n        }\n\n        .theme-toggle {\n            display: flex;\n            align-items: center;\n            gap: 12px;\n            background: #16181c;\n            padding: 8px 16px;\n            border-radius: 24px;\n            border: 1px solid #2f3336;\n            cursor: pointer;\n            transition: all 0.3s ease;\n        }\n\n        body.light-mode .theme-toggle {\n            background: #ffffff;\n            border: 1px solid #e1e8ed;\n        }\n\n        .theme-toggle:hover {\n            transform: scale(1.05);\n        }\n\n        .theme-icon {\n            font-size: 18px;\n            transition: transform 0.3s ease;\n        }\n\n        .theme-label {\n            font-size: 0.85rem;\n            font-weight: 600;\n            color: #e7e9ea;\n        }\n\n        body.light-mode .theme-label {\n            color: #0f1419;\n        }\n\n        .stats-bar {\n            display: flex;\n            gap: 16px;\n            margin-bottom: 24px;\n            padding: 16px;\n            background: #16181c;\n            border-radius: 12px;\n            border: 1px solid #2f3336;\n            transition: all 0.3s ease;\n        }\n\n        body.light-mode .stats-bar {\n            background: #ffffff;\n            border: 1px solid #e1e8ed;\n        }\n\n        .stat-item {\n            flex: 1;\n        }\n\n        .stat-label {\n            font-size: 0.75rem;\n            color: #71767b;\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n            margin-bottom: 4px;\n        }\n\n        body.light-mode .stat-label {\n            color: #657786;\n        }\n\n        .stat-value {\n            font-size: 1.5rem;\n            font-weight: 700;\n            color: #e7e9ea;\n            transition: color 0.3s ease;\n        }\n\n        body.light-mode .stat-value {\n            color: #0f1419;\n        }\n\n        .workflow-table {\n            background: #16181c;\n            border-radius: 12px;\n            border: 1px solid #2f3336;\n            overflow: hidden;\n            transition: all 0.3s ease;\n        }\n\n        body.light-mode .workflow-table {\n            background: #ffffff;\n            border: 1px solid #e1e8ed;\n        }\n\n        .table-header {\n            display: grid;\n            grid-template-columns: 2fr 1fr 1fr 120px;\n            gap: 16px;\n            padding: 12px 20px;\n            background: #1a1d23;\n            border-bottom: 1px solid #2f3336;\n            font-size: 0.75rem;\n            font-weight: 600;\n            color: #71767b;\n            text-transform: uppercase;\n            letter-spacing: 0.5px;\n            transition: all 0.3s ease;\n        }\n\n        body.light-mode .table-header {\n            background: #f7f9fa;\n            border-bottom: 1px solid #e1e8ed;\n            color: #657786;\n        }\n\n        .workflow-row {\n            display: grid;\n            grid-template-columns: 2fr 1fr 1fr 120px;\n            gap: 16px;\n            padding: 16px 20px;\n            border-bottom: 1px solid #2f3336;\n            align-items: center;\n            transition: background 0.2s ease;\n        }\n\n        body.light-mode .workflow-row {\n            border-bottom: 1px solid #e1e8ed;\n        }\n\n        .workflow-row:last-child {\n            border-bottom: none;\n        }\n\n        .workflow-row:hover {\n            background: #1a1d23;\n        }\n\n        body.light-mode .workflow-row:hover {\n            background: #f7f9fa;\n        }\n\n        .workflow-name {\n            font-weight: 600;\n            color: #e7e9ea;\n            font-size: 0.9rem;\n            transition: color 0.3s ease;\n        }\n\n        body.light-mode .workflow-name {\n            color: #0f1419;\n        }\n\n        .workflow-id {\n            font-family: 'Courier New', monospace;\n            font-size: 0.8rem;\n            color: #71767b;\n            transition: color 0.3s ease;\n        }\n\n        body.light-mode .workflow-id {\n            color: #657786;\n        }\n\n        .workflow-path {\n            font-family: 'Courier New', monospace;\n            font-size: 0.8rem;\n            color: #1d9bf0;\n            background: rgba(29, 155, 240, 0.1);\n            padding: 4px 8px;\n            border-radius: 6px;\n            display: inline-block;\n        }\n\n        .btn-deactivate {\n            background: #f4212e;\n            color: white;\n            border: none;\n            padding: 8px 16px;\n            border-radius: 6px;\n            font-size: 0.85rem;\n            font-weight: 600;\n            cursor: pointer;\n            transition: all 0.2s ease;\n            width: 100%;\n        }\n\n        .btn-deactivate:hover {\n            background: #dc1a27;\n        }\n\n        .btn-deactivate:active {\n            transform: scale(0.98);\n        }\n\n        .btn-deactivate:disabled {\n            background: #2f3336;\n            color: #71767b;\n            cursor: not-allowed;\n        }\n\n        .toast {\n            position: fixed;\n            bottom: 24px;\n            right: 24px;\n            padding: 12px 20px;\n            border-radius: 8px;\n            color: white;\n            font-weight: 500;\n            font-size: 0.9rem;\n            opacity: 0;\n            transform: translateY(10px);\n            transition: all 0.3s ease;\n            z-index: 1000;\n            display: flex;\n            align-items: center;\n            gap: 8px;\n            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n        }\n\n        .toast.show {\n            opacity: 1;\n            transform: translateY(0);\n        }\n\n        .toast.success {\n            background: #00ba7c;\n        }\n\n        .toast.error {\n            background: #f4212e;\n        }\n\n        .empty-state {\n            text-align: center;\n            padding: 80px 20px;\n            color: #71767b;\n            transition: color 0.3s ease;\n        }\n\n        body.light-mode .empty-state {\n            color: #657786;\n        }\n\n        .empty-state-icon {\n            font-size: 64px;\n            margin-bottom: 16px;\n            opacity: 0.5;\n        }\n\n        .empty-state h3 {\n            font-size: 1.25rem;\n            color: #e7e9ea;\n            margin-bottom: 8px;\n            transition: color 0.3s ease;\n        }\n\n        body.light-mode .empty-state h3 {\n            color: #0f1419;\n        }\n\n        .empty-state p {\n            font-size: 0.9rem;\n        }\n\n        @media (max-width: 768px) {\n            .table-header,\n            .workflow-row {\n                grid-template-columns: 1fr;\n                gap: 8px;\n            }\n\n            .table-header {\n                display: none;\n            }\n\n            .workflow-row {\n                padding: 16px;\n            }\n\n            .workflow-name {\n                font-size: 1rem;\n                margin-bottom: 8px;\n            }\n\n            .stats-bar {\n                flex-direction: column;\n            }\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <div class=\"header\">\n            <div class=\"header-left\">\n                <div class=\"header-icon\">🔗</div>\n                <div class=\"header-text\">\n                    <h1>Webhook Manager</h1>\n                    <p>Gestión de workflows sin autenticación</p>\n                </div>\n            </div>\n            <div class=\"theme-toggle\" onclick=\"toggleTheme()\">\n                <span class=\"theme-icon\" id=\"themeIcon\">🌙</span>\n                <span class=\"theme-label\" id=\"themeLabel\">Dark</span>\n            </div>\n        </div>\n\n        <div class=\"stats-bar\">\n            <div class=\"stat-item\">\n                <div class=\"stat-label\">Total Webhooks</div>\n                <div class=\"stat-value\" id=\"totalCount\">0</div>\n            </div>\n            <div class=\"stat-item\">\n                <div class=\"stat-label\">Sin Autenticación</div>\n                <div class=\"stat-value\" id=\"unsecuredCount\">0</div>\n            </div>\n            <div class=\"stat-item\">\n                <div class=\"stat-label\">Desactivados</div>\n                <div class=\"stat-value\" id=\"deactivatedCount\">0</div>\n            </div>\n        </div>\n\n        <div class=\"workflow-table\">\n            <div class=\"table-header\">\n                <div>Workflow</div>\n                <div>ID</div>\n                <div>Path</div>\n                <div>Acción</div>\n            </div>\n            <div id=\"workflowList\"></div>\n        </div>\n    </div>\n\n    <div id=\"toast\" class=\"toast\"></div>\n\n    <script>\n        const workflows = {{ JSON.stringify($json.data ?? []) }};\n        let deactivatedCount = 0;\n        let currentTheme = 'dark'; // Variable en memoria para el tema\n\n        // Theme toggle\n        function toggleTheme() {\n            const body = document.body;\n            const themeIcon = document.getElementById('themeIcon');\n            const themeLabel = document.getElementById('themeLabel');\n            \n            body.classList.toggle('light-mode');\n            \n            if (body.classList.contains('light-mode')) {\n                themeIcon.textContent = '☀️';\n                themeLabel.textContent = 'Light';\n                currentTheme = 'light';\n            } else {\n                themeIcon.textContent = '🌙';\n                themeLabel.textContent = 'Dark';\n                currentTheme = 'dark';\n            }\n        }\n\n        function showToast(message, type) {\n            const toast = document.getElementById('toast');\n            toast.textContent = message;\n            toast.className = `toast ${type} show`;\n            \n            setTimeout(() => {\n                toast.classList.remove('show');\n            }, 3000);\n        }\n\n        function updateStats() {\n            document.getElementById('totalCount').textContent = workflows.length;\n            document.getElementById('unsecuredCount').textContent = workflows.length - deactivatedCount;\n            document.getElementById('deactivatedCount').textContent = deactivatedCount;\n        }\n\n        async function deactivateWorkflow(workflowId, workflowName, buttonEl) {\n            const apiEndpoint = \"{{ $('CONFIG').item.json.DeactiveWorkflowEndPoint }}\";\n\n            buttonEl.disabled = true;\n            buttonEl.textContent = '⏳';\n\n            try {\n                const response = await fetch(apiEndpoint, {\n                    method: 'POST',\n                    headers: {\n                        'Content-Type': 'application/json',\n                    },\n                    body: JSON.stringify({\n                        workflowId: workflowId,\n                        workflowName: workflowName\n                    })\n                });\n\n                if (response.ok) {\n                    showToast(`✓ ${workflowName} desactivado`, 'success');\n                    buttonEl.textContent = '✓';\n                    deactivatedCount++;\n                    updateStats();\n                } else {\n                    throw new Error('Error en la respuesta');\n                }\n            } catch (error) {\n                showToast(`✗ Error al desactivar ${workflowName}`, 'error');\n                buttonEl.disabled = false;\n                buttonEl.textContent = 'Desactivar';\n                console.error('Error:', error);\n            }\n        }\n\n        function renderWorkflows() {\n            const listEl = document.getElementById('workflowList');\n            \n            if (workflows.length === 0) {\n                listEl.innerHTML = `\n                    <div class=\"empty-state\">\n                        <div class=\"empty-state-icon\">✓</div>\n                        <h3>Todo protegido</h3>\n                        <p>No hay workflows sin autenticación</p>\n                    </div>\n                `;\n                return;\n            }\n\n            listEl.innerHTML = workflows.map(workflow => `\n                <div class=\"workflow-row\">\n                    <div class=\"workflow-name\">${workflow.name}</div>\n                    <div class=\"workflow-id\">${workflow.id}</div>\n                    <div><span class=\"workflow-path\">${workflow.parameters.path}</span></div>\n                    <button \n                        class=\"btn-deactivate\" \n                        onclick=\"deactivateWorkflow('${workflow.id}', '${workflow.name}', this)\"\n                    >\n                        Desactivar\n                    </button>\n                </div>\n            `).join('');\n        }\n\n        updateStats();\n        renderWorkflows();\n    </script>\n</body>\n</html>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1584,
+        104
+      ],
+      "id": "8f3d1098-19d5-436c-b8dc-b3abe56a22bd",
+      "name": "Respond to Webhook",
+      "executeOnce": true
+    }
+  ],
+  "connections": {
+    "Get many workflows": {
+      "main": [
+        [
+          {
+            "node": "Split Nodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "CONFIG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Nodes": {
+      "main": [
+        [
+          {
+            "node": "Only Webhooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Webhooks": {
+      "main": [
+        [
+          {
+            "node": "Only Without Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Without Auth": {
+      "main": [
+        [
+          {
+            "node": "Webhooks without data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhooks without data": {
+      "main": [
+        [
+          {
+            "node": "Add Workflow name and id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Workflow name and id": {
+      "main": [
+        [
+          {
+            "node": "Unify output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unify output": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CONFIG": {
+      "main": [
+        [
+          {
+            "node": "Get many workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}

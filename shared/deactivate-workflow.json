@@ -1,0 +1,202 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "deactivate",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -96,
+        0
+      ],
+      "id": "62585be1-bae2-4947-b57d-ca590777b54f",
+      "name": "Webhook",
+      "webhookId": "f28ac1f6-a678-4521-83a4-b42abe2eaef0"
+    },
+    {
+      "parameters": {
+        "operation": "deactivate",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $('Get Workflow').item.json.id }}",
+          "mode": "id"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "5e999ee6-31b4-41f9-948e-2642a435c400",
+      "name": "Deactivate a workflow",
+      "credentials": {}
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "nodes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "2840fb53-6e43-4d04-8617-fd4ea0c6fd0e",
+      "name": "Split Nodes",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "58e27d1a-8388-4c83-a7a3-8392801962c8",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "n8n-nodes-base.webhook",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "45c68109-7991-46e2-9e60-c4161873c21a",
+      "name": "Only Webhooks",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e49dd345-f151-46e5-b75c-0820a4d3237d",
+              "leftValue": "={{ $json.parameters.authentication }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "9e94e6fa-1f6f-4cc1-8908-bf0af29aa738",
+      "name": "Only Without Auth",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "workflowId": {
+          "__rl": true,
+          "value": "={{ $json.body.workflowId }}",
+          "mode": "id"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-base.n8n",
+      "typeVersion": 1,
+      "position": [
+        128,
+        0
+      ],
+      "id": "b3501210-d57b-4491-829c-4d5bdf8b5c67",
+      "name": "Get Workflow"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get Workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Nodes": {
+      "main": [
+        [
+          {
+            "node": "Only Webhooks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Webhooks": {
+      "main": [
+        [
+          {
+            "node": "Only Without Auth",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only Without Auth": {
+      "main": [
+        [
+          {
+            "node": "Deactivate a workflow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Workflow": {
+      "main": [
+        [
+          {
+            "node": "Split Nodes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {}
+}
