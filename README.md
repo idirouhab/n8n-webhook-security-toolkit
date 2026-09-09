@@ -10,7 +10,7 @@ This code was created during a [live stream](https://youtube.com/live/MlGpIKttH8
 
 - 🎬 **YouTube**: [@Prompt_and_Play](https://www.youtube.com/@Prompt_and_Play)
 - 🎙️ **Podcast**: [Spotify Episode](https://open.spotify.com/episode/0OrNJEqROtqJnUYsQSc5Wi?si=ZWU1A2MZS3yz6yQEGp8tPw)
-- 🐦 **Twitter**: [@Prompt_and_Play](https://twitter.com/Prompt_and_Play)
+- 🐦 **X**: [@idir_ouhab](https://x.com/idir_ouhab) · ES/EN
 ## 📋 Solutions Overview
 
 ### Solution 1: Workflow-Based Approach (No Code)
